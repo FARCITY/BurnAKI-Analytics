@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const ctx=vm.createContext({});
+for(const f of ['example.js','app.js','core.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
+const rows=ctx.parse(fs.readFileSync(__dirname+'/example.csv','utf8'));
+assert.equal(ctx.csv(rows),vm.runInContext('SAMPLE',ctx));
+assert.equal(ctx.parse('a,b\n1,"x,y"')[0].b,'x,y');
+assert.throws(()=>ctx.parse('a,a\n1,2'));
+assert.throws(()=>ctx.parse('a,b\n1'));
+assert.ok(ctx.csv([{a:'=cmd'}]).includes("'=cmd"));
+const fields={area:0,cut:24,idcol:'',find:'',only:'',recruit:'',age:65,limits:'东院:4, 西院:4, 南院:3'};
+ctx.document={getElementById:k=>({value:fields[k],checked:false})};
+const view=ctx.render(rows);
+assert.ok(view.rows.length>0);
+assert.ok(!view.html.includes('NaN'));
+
+assert.equal(rows.length,72);
+assert.equal(ctx.med([1,3,6,8]),4.5);
+assert.equal(ctx.cohort(rows)[0].hour,null);
+assert.throws(()=>ctx.cohort([{...rows[0],age:-1}]));
+assert.throws(()=>ctx.cohort([rows[0],rows[0]]));
+console.log("PASS BurnAKI-Analytics");
